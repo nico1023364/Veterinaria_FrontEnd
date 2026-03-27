@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard | Sistema Veterinario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body data-page="dashboard" class="dashboard-page">
+  <div class="dashboard-layout">
+    <aside class="sidebar shadow-sm">
+      <div>
+        <div class="brand-box mb-4">
+          <div class="brand-icon">🐾</div>
+          <div>
+            <h1 class="h5 mb-1 fw-bold">Sistema Veterinario</h1>
+            <p class="small text-secondary mb-0">Dashboard dinámico</p>
+          </div>
+        </div>
+
+        <nav class="nav flex-column gap-2" id="dashboardNav">
+          <button type="button" class="nav-link custom-nav-link active" data-view="mascotas">Gestión de Mascotas</button>
+          <button type="button" class="nav-link custom-nav-link" data-view="propietarios">Gestión de Propietarios</button>
+          <button type="button" class="nav-link custom-nav-link" data-view="veterinarios">Gestión de Veterinarios</button>
+        </nav>
+      </div>
+
+      <button type="button" id="logoutButton" class="btn btn-outline-danger w-100 mt-4">Cerrar sesión</button>
+    </aside>
+
+    <main class="content-area">
+      <header class="content-header shadow-sm">
+        <div>
+          <h2 id="viewTitle" class="h4 fw-bold mb-1">Gestión de Mascotas</h2>
+          <p id="viewDescription" class="text-secondary mb-0">Administra la información principal del sistema veterinario.</p>
+        </div>
+      </header>
+
+      <div id="dashboardAlert" class="mt-4"></div>
+
+      <section id="dynamicContent" class="mt-4"></section>
+    </main>
+  </div>
+
+  <!-- ==================== TEMPLATES DE VISTAS ==================== -->
+
+  <template id="view-mascotas-template">
+    <div class="row g-4">
+      <div class="col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <h3 class="h5 fw-bold mb-3">Formulario de Mascotas</h3>
+            <form id="mascotasForm" novalidate>
+              <input type="hidden" id="mascotaId" />
+
+              <div class="mb-3">
+                <label for="mascotaNombre" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="mascotaNombre" placeholder="Ej. Rocky" />
+              </div>
+
+              <div class="mb-3">
+                <label for="mascotaEdad" class="form-label">Edad</label>
+                <input type="number" class="form-control" id="mascotaEdad" min="0" placeholder="Ej. 4" />
+              </div>
+
+              <div class="mb-3">
+                <label for="mascotaTipo" class="form-label">Tipo</label>
+                <input type="text" class="form-control" id="mascotaTipo" placeholder="Ej. Perro, Gato, Conejo" />
+              </div>
+
+              <div class="mb-3">
+                <label for="mascotaPropietario" class="form-label">Propietario</label>
+                <input type="text" class="form-control" id="mascotaPropietario" list="propietariosSugeridos" placeholder="Escribe o selecciona un propietario" />
+                <datalist id="propietariosSugeridos"></datalist>
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1" id="mascotasSubmitButton">Guardar mascota</button>
+                <button type="button" class="btn btn-outline-secondary" id="cancelMascotaEdit">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-8">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <h3 class="h5 fw-bold mb-0">Listado de Mascotas</h3>
+              <span class="badge text-bg-light border" id="mascotasCounter">0 registros</span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table align-middle table-hover">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Edad</th>
+                    <th>Tipo</th>
+                    <th>Propietario</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="mascotasTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="view-propietarios-template">
+    <div class="row g-4">
+      <div class="col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <h3 class="h5 fw-bold mb-3">Formulario de Propietarios</h3>
+            <form id="propietariosForm" novalidate>
+              <input type="hidden" id="propietarioId" />
+
+              <div class="mb-3">
+                <label for="propietarioNombre" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="propietarioNombre" placeholder="Ej. Laura Pérez" />
+              </div>
+
+              <div class="mb-3">
+                <label for="propietarioTelefono" class="form-label">Teléfono</label>
+                <input type="tel" class="form-control" id="propietarioTelefono" placeholder="Ej. 3001234567" />
+              </div>
+
+              <div class="mb-3">
+                <label for="propietarioDireccion" class="form-label">Dirección</label>
+                <input type="text" class="form-control" id="propietarioDireccion" placeholder="Ej. Calle 10 # 20-30" />
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1" id="propietariosSubmitButton">Guardar propietario</button>
+                <button type="button" class="btn btn-outline-secondary" id="cancelPropietarioEdit">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-8">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <h3 class="h5 fw-bold mb-0">Listado de Propietarios</h3>
+              <span class="badge text-bg-light border" id="propietariosCounter">0 registros</span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table align-middle table-hover">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Teléfono</th>
+                    <th>Dirección</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="propietariosTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <template id="view-veterinarios-template">
+    <div class="row g-4">
+      <div class="col-xl-4">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <h3 class="h5 fw-bold mb-3">Formulario de Veterinarios</h3>
+            <form id="veterinariosForm" novalidate>
+              <input type="hidden" id="veterinarioId" />
+
+              <div class="mb-3">
+                <label for="veterinarioNombre" class="form-label">Nombre</label>
+                <input type="text" class="form-control" id="veterinarioNombre" placeholder="Ej. Dr. Carlos Ríos" />
+              </div>
+
+              <div class="mb-3">
+                <label for="veterinarioEspecialidad" class="form-label">Especialidad</label>
+                <input type="text" class="form-control" id="veterinarioEspecialidad" placeholder="Ej. Cirugía" />
+              </div>
+
+              <div class="mb-3">
+                <label for="veterinarioContacto" class="form-label">Contacto</label>
+                <input type="text" class="form-control" id="veterinarioContacto" placeholder="Ej. 3209876543" />
+              </div>
+
+              <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-primary flex-grow-1" id="veterinariosSubmitButton">Guardar veterinario</button>
+                <button type="button" class="btn btn-outline-secondary" id="cancelVeterinarioEdit">Cancelar</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-xl-8">
+        <div class="card border-0 shadow-sm h-100">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+              <h3 class="h5 fw-bold mb-0">Listado de Veterinarios</h3>
+              <span class="badge text-bg-light border" id="veterinariosCounter">0 registros</span>
+            </div>
+
+            <div class="table-responsive">
+              <table class="table align-middle table-hover">
+                <thead>
+                  <tr>
+                    <th>Nombre</th>
+                    <th>Especialidad</th>
+                    <th>Contacto</th>
+                    <th class="text-center">Acciones</th>
+                  </tr>
+                </thead>
+                <tbody id="veterinariosTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </template>
+
+  <!-- ==================== TEMPLATES DE FILAS ==================== -->
+
+  <template id="row-mascota-template">
+    <tr>
+      <td class="mascota-nombre"></td>
+      <td class="mascota-edad"></td>
+      <td class="mascota-tipo"></td>
+      <td class="mascota-propietario"></td>
+      <td class="text-center">
+        <div class="d-inline-flex gap-2">
+          <button class="btn btn-sm btn-outline-primary editar-mascota">Editar</button>
+          <button class="btn btn-sm btn-outline-danger eliminar-mascota">Eliminar</button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <template id="row-propietario-template">
+    <tr>
+      <td class="propietario-nombre"></td>
+      <td class="propietario-telefono"></td>
+      <td class="propietario-direccion"></td>
+      <td class="text-center">
+        <div class="d-inline-flex gap-2">
+          <button class="btn btn-sm btn-outline-primary editar-propietario">Editar</button>
+          <button class="btn btn-sm btn-outline-danger eliminar-propietario">Eliminar</button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <template id="row-veterinario-template">
+    <tr>
+      <td class="veterinario-nombre"></td>
+      <td class="veterinario-especialidad"></td>
+      <td class="veterinario-contacto"></td>
+      <td class="text-center">
+        <div class="d-inline-flex gap-2">
+          <button class="btn btn-sm btn-outline-primary editar-veterinario">Editar</button>
+          <button class="btn btn-sm btn-outline-danger eliminar-veterinario">Eliminar</button>
+        </div>
+      </td>
+    </tr>
+  </template>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
